@@ -1,19 +1,17 @@
 
-});<button id="downloadBtn" style="background:#FF0000;color:white;padding:15px 25px;border:none;border-radius:10px;font-size:18px;font-weight:bold;width:90%;margin:10px;">⬇️ DOWNLOAD APP</button>
-
+</script><button id="downloadBtn" style="background:#FF0000;color:white;padding:15px 25px;border:none;border-radius:10px;font-size:18px;font-weight:bold;width:95%;margin:10px;">⬇️ DOWNLOAD APP</button>
 <script>
 let installPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  installPrompt = e;
-  document.getElementById('downloadBtn').style.display = 'block';
+e.preventDefault();
+installPrompt = e;
 });
 document.getElementById('downloadBtn').addEventListener('click', () => {
-  if (installPrompt) {
-    installPrompt.prompt();
-  } else {
-    alert("Tap the 3 dots in your browser > Add to Home Screen > Install");
-  }
+if (installPrompt) {
+installPrompt.prompt();
+} else {
+alert("Tap the 3 dots in your browser > Add to Home Screen > Install");
+}
 });
 </script>
  </script><!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B-Videos v11 Status</title><style>
