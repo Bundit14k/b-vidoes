@@ -1,19 +1,4 @@
 
-</script><button id="downloadBtn" style="background:#FF0000;color:white;padding:15px 25px;border:none;border-radius:10px;font-size:18px;font-weight:bold;width:95%;margin:10px;">⬇️ DOWNLOAD APP</button>
-<script>
-let installPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-e.preventDefault();
-installPrompt = e;
-});
-document.getElementById('downloadBtn').addEventListener('click', () => {
-if (installPrompt) {
-installPrompt.prompt();
-} else {
-alert("Tap the 3 dots in your browser > Add to Home Screen > Install");
-}
-});
-</script>
  </script><!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B-Videos v11 Status</title><style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#000;color:#fff;padding-bottom:70px}
 header{position:fixed;top:0;left:0;right:0;z-index:10;background:#000;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #222}
@@ -195,4 +180,18 @@ function switchToPersonal(){currentUser=personal;save();closeAll();openProfile()
 function deleteAllVideos(){if(confirm('Delete ALL videos?')){videos=defaultVideos();persist();render();alert('Reset to default videos ✅');}}
 function deleteAllAccounts(){if(confirm('Delete ALL accounts? Owner stays!')){accounts=[owner,personal];currentUser=owner;save();render();alert('Deleted ✅');}}
 buildFilters();save();persist();render();
+</script><button id="downloadBtn" style="background:#FF0000;color:white;padding:15px 25px;border:none;border-radius:10px;font-size:18px;font-weight:bold;width:95%;margin:10px;">⬇️ DOWNLOAD APP</button>
+<script>
+let installPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+e.preventDefault();
+installPrompt = e;
+});
+document.getElementById('downloadBtn').addEventListener('click', () => {
+if (installPrompt) {
+installPrompt.prompt();
+} else {
+alert("Tap the 3 dots in your browser > Add to Home Screen > Install");
+}
+});
 </script></body></html>
