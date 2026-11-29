@@ -170,8 +170,17 @@ function uploadPhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReade
 function changePhoto(){if(confirm('Remove / Change photo?')){currentUser.photo="";let idx=accounts.findIndex(a=>a.name==currentUser.name);if(idx>=0)accounts[idx]=currentUser;save();render();document.getElementById('photoFile').value="";alert('Photo removed!');}}
 function saveProfileEdit(){let nn=document.getElementById('editName').value.trim();let bio=document.getElementById('editBio').value.trim();let link=document.getElementById('editLink').value.trim();if(nn){if(!nn.startsWith('@'))nn='@'+nn;let old=currentUser.name;currentUser.name=nn;videos.forEach(v=>{if(v.u==old)v.u=nn});let idx=accounts.findIndex(a=>a.name==old);if(idx>=0)accounts[idx]=currentUser;}currentUser.bio=bio;currentUser.link=link;save();render();alert('Saved ✅');closeAll();openProfile();}
 function goLive(){buildFilters();liveLikes=0;liveLiked=false;liveCommentsList=[];document.getElementById('liveLikeCount').textContent='0';document.getElementById('liveComments').innerHTML='<div style="color:#888">No live comments yet. Be first!</div>';document.getElementById('liveModal').classList.add('open');startLiveCamera();}
-function closeAll(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))}
-function handleVideoFile(e){let f=e.target.files[0];if(!f)return;document.getElementById('fileStatus').textContent='Picked: '+f.name+' ✅ If wrong, tap Change!';let r=new FileReader();r.onload=function(){pickedVideoData=r.result;let pv=document.getElementById('previewVideo');pv.src=r.result;pv.style.display='block';document.getElementById('changeBtn').style.display='block';};r.readAsDataURL(f);}
+function closeAll(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove
+function handleVideoFile(e){let pickedVideoFile=null;
+function handleVideoFile(e){
+  let f=e.target.files[0];if(!f)return;
+  if(f.size>50*1024*1024) return alert("Video too big! Use under 50MB");
+  pickedVideoFile=f;
+  pickedVideoData=URL.createObjectURL(f); // Temporary link, NOT giant text
+  document.getElementById('fileStatus').textContent='Picked: '+f.name+' ✅';
+  let pv=document.getElementById('previewVideo');pv.src=pickedVideoData;pv.style.display='block';
+  document.getElementById('changeBtn').style.display='block';
+}
 function changeVideo(){pickedVideoData="";document.getElementById('vFile').value="";document.getElementById('previewVideo').src="";document.getElementById('previewVideo').style.display='none';document.getElementById('changeBtn').style.display='none';document.getElementById('fileStatus').textContent='Cancelled! Pick another ✅';}
 function cancelUpload(){changeVideo();document.getElementById('vTitle').value="";document.getElementById('vCaption').value="";document.getElementById('previewCaption').textContent="";}
 async function startRecord(){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});let pv=document.getElementById('previewVideo');pv.srcObject=s;pv.style.display='block';pv.play();recorder=new MediaRecorder(s);recordedChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(recordedChunks,{type:'video/webm'});let r=new FileReader();r.onload=()=>{pickedVideoData=r.result;pv.srcObject=null;pv.src=r.result;document.getElementById('changeBtn').style.display='block';};r.readAsDataURL(blob);};recorder.start();}catch(err){alert('Allow Camera!');}}
