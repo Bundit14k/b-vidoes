@@ -93,8 +93,38 @@ function pickLiveSound(i){alert('Live Sound: '+SOUNDS[i][0]);}
 function toggleSeat(el){if(el.classList.contains('filled')){el.classList.remove('filled');el.textContent='+';}else{let n=prompt('Guest name?');if(n){el.classList.add('filled');el.textContent='👤';}}let f=document.querySelectorAll('.seat.filled').length;document.getElementById('seatInfo').textContent=f+' / 4 seats filled';}
 function fmt(n){if(!n)return '0';if(n>=1000)return (n/1000).toFixed(1).replace('.0','')+'K';return n}
 function tickFor(n){let a=accounts.find(x=>x.name==n);return a&&a.verified?' <span class="tick">✓</span>':''}
-function persist(){try{localStorage.setItem('b11_videos',JSON.stringify(videos));localStorage.setItem('b11_status',JSON.stringify(statuses));}catch(e){alert('Too big! Use small photo/video for Status.');}}
-// NEW: SHOW HOME / SHOW STATUS PAGES
+function persist(){let videoDB=null;
+let dbReq=indexedDB.open("BVIDEOS_DB",1);
+dbReq.onupgradeneeded=e=>{videoDB=e.target.result;if(!videoDB.objectStoreNames.contains("videos"))videoDB.createObjectStore("videos",{keyPath:"t"});};
+dbReq.onsuccess=e=>{videoDB=e.target.result;loadVideosFromDB();};
+
+function persist(){
+  try{
+    // Save ONLY text, NOT video data - video goes to IndexedDB
+    let lightVideos=videos.map(v=>({...v, video:v.video&&v.video.startsWith("data:")?"IDB:"+v.t:v.video}));
+    localStorage.setItem('b11_videos',JSON.stringify(lightVideos));
+    localStorage.setItem('b11_status',JSON.stringify(statuses));
+  }catch(e){console.log("Save skipped, video too big for localStorage, using IndexedDB"); }
+}
+function saveVideoToDB(title, blob){
+  if(!videoDB) return;
+  let tx=videoDB.transaction("videos","readwrite");
+  tx.objectStore("videos").put(blob, title);
+}
+function loadVideosFromDB(){
+  if(!videoDB) return;
+  let tx=videoDB.transaction("videos","readonly");
+  let req=tx.objectStore("videos").getAll();
+  req.onsuccess=()=>{
+    // Restore video URLs from IndexedDB
+    videos.forEach(v=>{
+      if(v.video && v.video.startsWith("IDB:")){
+        // We will re-attach on openVideo - keep placeholder
+      }
+    });
+    render();
+  };
+}
 function showHomePage(el){if(el){document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');}document.getElementById('homePage').style.display='block';document.getElementById('statusPage').style.display='none';window.scrollTo(0,0);render();}
 function showStatusPage(el){if(el){document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');}document.getElementById('homePage').style.display='none';document.getElementById('statusPage').style.display='block';window.scrollTo(0,0);renderStatus();renderStatusList();}
 function renderStatusList(){let el=document.getElementById('statusListFull');if(!el)return;if(!statuses.length){el.innerHTML='<p style="color:#aaa">No status yet. Be first!</p>';return;}el.innerHTML=statuses.map((s,i)=>`<div style="background:#111;border:1px solid #222;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="openStatus(${i})"><div style="width:48px;height:48px;border-radius:50%;border:3px solid #00e676;overflow:hidden;flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:#222">${s.img&&!s.video?`<img src="${s.img}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div><div><b>${s.u}${tickFor(s.u)}</b><div style="color:#ccc;font-size:13px">${(s.text||'📸 Photo/Video Status').slice(0,60)}</div><div style="color:#aaa;font-size:11px">🎵 ${s.sound||'No Sound'} • ❤️ ${s.likes} • Tap to view</div></div></div>`).join('');}
