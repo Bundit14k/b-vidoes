@@ -193,4 +193,24 @@ installPrompt.prompt();
 alert("Tap the 3 dots in your browser > Add to Home Screen > Install");
 }
 });
-</script></body></html>
+</script> // PERSISTENT VIDEO STORAGE - IndexedDB
+let db;
+let dbReq = indexedDB.open("BVIDEOS_DB", 1);
+dbReq.onupgradeneeded = e => {
+  db = e.target.result;
+  if(!db.objectStoreNames.contains("videos")) db.createObjectStore("videos", {keyPath:"id", autoIncrement:true});
+};
+dbReq.onsuccess = e => { db = e.target.result; loadSavedVideos(); };
+
+function saveVideoForever(videoData){
+  let tx = db.transaction("videos","readwrite");
+  tx.objectStore("videos").add(videoData);
+}
+
+function loadSavedVideos(){
+  let tx = db.transaction("videos","readonly");
+  let req = tx.objectStore("videos").getAll();
+  req.onsuccess = () => {
+    req.result.forEach(v => showVideoOnHome(v));
+  };
+} </body></html>
